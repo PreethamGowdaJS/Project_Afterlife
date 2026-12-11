@@ -76,9 +76,16 @@ export default function App() {
   };
 
   const handleAddProject = async (newProject) => {
-    setProjects((prev) => [newProject, ...prev]);
-    await supabase.from("projects").insert([toDbFormat(newProject)]);
-  };
+  const { error } = await supabase.from("projects").insert([toDbFormat(newProject)]);
+
+  if (error) {
+    console.error("Supabase insert error:", error);
+    alert(`Could not save to cloud database: ${error.message}`);
+    return;
+  }
+
+  setProjects((prev) => [newProject, ...prev]);
+};
 
   const handleAdoptProject = async (projectId, adoptionData) => {
     const target = projects.find((p) => p.id === projectId);
